@@ -119,8 +119,9 @@ Configuration is read from environment variables (or the project-root `.env`):
 | `INFERENCE_DEVICE` | `cpu` | `cpu` or a supported CUDA device such as `0`. |
 | `FACE_BLUR_ENABLED` | `true` | Blur detected faces before inference. |
 | `AUTH_TOKEN` | `dev-token-change-me` | Shared WebSocket development token. |
-| `ALLOWED_ORIGINS` | Local Vite origins | Comma-separated allowed browser origins. |
-| `VITE_BACKEND_URL` | `http://127.0.0.1:8000` | HTTP backend base URL used by the frontend. |
+| `ALLOWED_ORIGINS` | Local Vite and localhost port 80 origins | Comma-separated allowed browser origins. |
+| `VITE_API_URL` | `http://backend:8000` (or loopback on localhost) | HTTP backend base URL used by the frontend. |
+| `VITE_WS_URL` | `ws://backend:8000/ws/live` (or loopback on localhost) | WebSocket URL used by the frontend. |
 | `VITE_AUTH_TOKEN` | `dev-token-change-me` | Token sent in the WebSocket auth message. |
 | `VITE_FRAME_WIDTH` | `640` | Maximum width of transmitted frames. |
 | `VITE_FRAME_RATE` | `3` | Browser capture cadence in frames/second. |
@@ -137,39 +138,40 @@ To use a separately hosted backend, set the frontend values before starting or
 building Vite, for example in the project-root `.env`:
 
 ```dotenv
-VITE_BACKEND_URL=https://vision-api.example.com
+VITE_API_URL=https://vision-api.example.com
+VITE_WS_URL=wss://vision-api.example.com/ws/live
 VITE_AUTH_TOKEN=<same-token-configured-on-backend>
 ```
 
-The frontend derives `wss://vision-api.example.com/ws/live` from the HTTPS
-backend URL. Configure the backend's `ALLOWED_ORIGINS` with the exact frontend
-origin, make the WebSocket route available through your network path, and use
-TLS for camera access outside localhost. A remote backend bound to a private
-address is not reachable from a phone unless the browser can route to that
-address.
+Runtime `window.__ENV__.API_URL` and `window.__ENV__.WS_URL` values from
+`/env-config.js` take precedence over these build-time values. Configure the
+backend's `ALLOWED_ORIGINS` with the exact frontend origin, make the WebSocket
+route available through your network path, and use TLS for camera access
+outside localhost. A remote backend bound to a private address is not reachable
+from a phone unless the browser can route to that address.
 
 ## Docker
 
 The frontend image builds the Vite application and serves its static files with
 unprivileged NGINX on port `8080`. Build arguments configure Vite at image-build
-time; setting them at `docker run` time will not change the already-built
-frontend bundle.
+time; runtime URL overrides can instead be supplied through `/env-config.js`.
 
 From the project root in Windows PowerShell:
 
 ```powershell
 docker build -t sentinel-vision-frontend `
-  --build-arg VITE_BACKEND_URL=http://localhost:8000 `
+  --build-arg VITE_API_URL=http://localhost:8000 `
+  --build-arg VITE_WS_URL=ws://localhost:8000/ws/live `
   --build-arg VITE_AUTH_TOKEN=replace-this-token `
   .\frontend
 docker run --rm -p 8080:8080 sentinel-vision-frontend
 ```
 
-Open `http://localhost:8080`. For a remotely hosted backend, set
-`VITE_BACKEND_URL` to the URL reachable from the user's browser (for example
-`https://vision-api.example.com`) and configure the backend to allow the
-frontend origin (for the example above, `http://localhost:8080`). The frontend
-uses `wss://` automatically when the backend URL uses `https://`.
+Open `http://localhost:8080`. For a remotely hosted backend, set `VITE_API_URL`
+and `VITE_WS_URL` to URLs reachable from the user's browser, or override them
+in `/env-config.js`. When neither is configured, the frontend uses the
+`backend:8000` service address in production and `127.0.0.1:8000` on localhost;
+it selects secure URL schemes when the page is served over HTTPS.
 
 The auth token is embedded in the browser bundle and is not secret. Do not use
 this shared-token arrangement as user authentication for an untrusted public
@@ -183,7 +185,7 @@ docker run --rm -p 8000:8000 `
   -e BACKEND_HOST=0.0.0.0 `
   -e BACKEND_PORT=8000 `
   -e AUTH_TOKEN=replace-this-token `
-  -e ALLOWED_ORIGINS=http://localhost:5173 `
+  -e "ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:80" `
   -e MODEL_PATH=yolo11n.pt `
   sentinel-vision-backend
 ```
@@ -206,8 +208,8 @@ not part of this application container.
   `MODEL_PATH`, model class names, model file availability, and first-run
   network access when using the default model.
 - **Phone cannot connect:** use a trusted HTTPS frontend origin and set
-  `VITE_BACKEND_URL` to a backend address reachable by the phone. Add the exact
-  frontend origin to `ALLOWED_ORIGINS`.
+  `VITE_API_URL` and `VITE_WS_URL` to backend addresses reachable by the phone.
+  Add the exact frontend origin to `ALLOWED_ORIGINS`.
 - **Slow CPU inference:** lower `VITE_FRAME_RATE` or `VITE_FRAME_WIDTH`, or use
   an appropriate CUDA-enabled PyTorch setup.
 - **PowerShell activation is blocked:** use the direct `.venv\Scripts\python.exe`

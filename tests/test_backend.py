@@ -157,6 +157,17 @@ def test_health_reports_application_model_and_privacy_readiness() -> None:
     }
 
 
+def test_default_allowed_origins_include_localhost_port_80(monkeypatch) -> None:
+    monkeypatch.delenv("ALLOWED_ORIGINS", raising=False)
+    settings = Settings.from_env()
+    client = TestClient(create_app(settings, FakeEngine()))
+
+    with client:
+        response = client.get("/health", headers={"Origin": "http://localhost:80"})
+
+    assert response.headers["access-control-allow-origin"] == "http://localhost:80"
+
+
 def test_websocket_requires_authentication() -> None:
     client, _ = make_client()
     with client:

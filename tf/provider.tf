@@ -4,10 +4,6 @@ terraform {
       source  = "hashicorp/aws"
       version = "6.75.0"
     }
-    kubernetes = {
-      source  = "hashicorp/kubernetes"
-      version = "2.26.1"
-    }
   }
   backend "s3" {
     bucket         = "amarri-tf-state-920357261813-us-east-2-an"
@@ -18,5 +14,5 @@ terraform {
 }
 
 provider "aws" {
-  region = "us-west-1"
+  region = "us-east-2"
 }

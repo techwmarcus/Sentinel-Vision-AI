@@ -29,18 +29,23 @@ def _floating(name: str, default: float, minimum: float, maximum: float) -> floa
 
 @dataclass(frozen=True)
 class Settings:
-    host: str = "0.0.0.0"
-    port: int = 8000
-    model_path: str = "yolo11n.pt"
-    confidence_threshold: float = 0.35
-    frame_rate: float = 3.0
-    max_frame_rate: float = 5.0
-    max_frame_size: int = 2_000_000
-    max_image_dimension: int = 4096
-    auth_token: str = "dev-token-change-me"
-    allowed_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
-    inference_device: str = "cpu"
-    face_blur_enabled: bool = True
+    host: str = os.getenv("HOST", "0.0.0.0")
+    port: int = int(os.getenv("PORT", "8000"))
+    model_path: str = os.getenv("MODEL_PATH", "yolo11n.pt")
+    confidence_threshold: float = float(os.getenv("CONFIDENCE_THRESHOLD", "0.35"))
+    frame_rate: float = float(os.getenv("FRAME_RATE", "3.0"))
+    max_frame_rate: float = float(os.getenv("MAX_FRAME_RATE", "5.0"))
+    max_frame_size: int = int(os.getenv("MAX_FRAME_SIZE", "2000000"))
+    max_image_dimension: int = int(os.getenv("MAX_IMAGE_DIMENSION", "4096"))
+    auth_token: str = os.getenv("AUTH_TOKEN", "dev-token-change-me")
+    allowed_origins: tuple[str, ...] = tuple(
+        os.getenv(
+            "ALLOWED_ORIGINS",
+            "http://localhost:5173,http://127.0.0.1:5173,http://localhost,http://localhost:80",
+        ).split(",")
+    )
+    inference_device: str = os.getenv("INFERENCE_DEVICE", "cpu")
+    face_blur_enabled: bool = os.getenv("FACE_BLUR_ENABLED", "true").lower() in ("true", "1", "yes")
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -48,7 +53,7 @@ class Settings:
             origin.strip()
             for origin in os.getenv(
                 "ALLOWED_ORIGINS",
-                "http://localhost:5173,http://127.0.0.1:5173",
+                "http://localhost:5173,http://127.0.0.1:5173,http://localhost,http://localhost:80",
             ).split(",")
             if origin.strip()
         )

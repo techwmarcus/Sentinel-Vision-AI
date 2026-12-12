@@ -2,7 +2,7 @@ module "kube" {
   source = "git::https://github.com/techwmarcus/aws-modules.git//kube"
 
   cluster_name       = "Sentinel-AI"
-  desired_capacity   = 2
+  desired_capacity   = 3
   max_capacity       = 3
   min_capacity       = 1
   private_subnet_ids = module.vpc.private_subnet_ids

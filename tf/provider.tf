@@ -6,9 +6,9 @@ terraform {
     }
   }
   backend "s3" {
-    bucket         = "amarri-tf-state-920357261813-us-east-2-an"
-    key            = "SentinelAI.tfstate"
-    region         = "us-east-2"
+    bucket = "amarri-tf-state-920357261813-us-east-2-an"
+    key    = "SentinelAI.tfstate"
+    region = "us-east-2"
   }
 
 }

@@ -76,14 +76,12 @@ jobs:
       - name: Terraform AWS Apply
         run: |
           terraform init
-          terraform fmt 
           terraform apply -auto-approve
         working-directory: ./tf
 
       - name: Terraform Kubernetes Apply
         run: |
           terraform init
-          terraform fmt 
           terraform apply -auto-approve
         working-directory: ./kube-tf
 

@@ -215,5 +215,22 @@ not part of this application container.
 - **PowerShell activation is blocked:** use the direct `.venv\Scripts\python.exe`
   command shown in setup instead of changing machine-wide execution policy.
 
-This repository contains application code only. The reserved `terraform`
-directory is not used or modified.
+## AWS and Kubernetes infrastructure
+
+The Terraform configuration is split into two independent roots:
+
+| Directory | Responsibility |
+| --- | --- |
+| [`tf/`](./tf/) | Creates the AWS network and EKS cluster by using the shared AWS Terraform modules. |
+| [`kube-tf/`](./kube-tf/) | Configures the existing EKS cluster with Kubernetes namespaces, Sentinel frontend/backend workloads, ingress-nginx, cert-manager, and Rancher. |
+
+Apply the infrastructure in order: provision the VPC and EKS cluster from
+`tf/` first, then apply `kube-tf/` to deploy cluster resources. Each directory
+has its own Terraform configuration and S3 state key, so initialize, plan, and
+apply Terraform separately from each directory. The Kubernetes configuration
+expects the EKS cluster to exist and uses AWS CLI credentials to access it.
+
+For cluster resources and setup details, see the
+[Kubernetes Terraform README](./kube-tf/README.md). For the ingress controller,
+load balancer, DNS lookup, and Rancher configuration, see the
+[Rancher and ingress guide](./kube-tf/RANCHER_README.md).

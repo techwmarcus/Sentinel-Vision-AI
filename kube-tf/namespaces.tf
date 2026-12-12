@@ -33,3 +33,4 @@ resource "kubernetes_namespace" "ingress-nginx" {
     name = "ingress-nginx"
   }
 }
+

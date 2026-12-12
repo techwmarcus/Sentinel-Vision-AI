@@ -18,4 +18,3 @@ resource "kubernetes_config_map" "frontend_runtime" {
     "env-config.js" = "window.__ENV__ = { WS_URL: (location.protocol === \"https:\" ? \"wss:\" : \"ws:\") + \"//backend:8000/ws/live\", API_URL: \"http://backend:8000\" };"
   }
 }
-

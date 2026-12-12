@@ -1,0 +1,89 @@
+name: Deployment
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+
+
+jobs:
+  dev-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Package updates
+        run: sudo apt-get update && sudo apt-get install -y unzip
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.17.2
+
+      - name: Aws Configure
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::920357261813:role/git-ops
+          audience: sts.amazonaws.com
+          aws-region: us-east-2
+
+      - name: Terraform AWS Apply
+        run: |
+          terraform init
+          terraform fmt -check
+          terraform apply -auto-approve
+        working-directory: ./tf
+
+      - name: Terraform Kubernetes Apply
+        run: |
+          terraform init
+          terraform fmt -check
+          terraform apply -auto-approve
+        working-directory: ./kube-tf
+
+  main-deploy:
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Package updates
+        run: sudo apt-get update && sudo apt-get install -y unzip
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.17.2
+
+      - name: Aws Configure
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::920357261813:role/git-ops
+          audience: sts.amazonaws.com
+          aws-region: us-east-2
+
+      - name: Terraform AWS Apply
+        run: |
+          terraform init
+          terraform fmt -check
+          terraform apply -auto-approve
+        working-directory: ./tf
+
+      - name: Terraform Kubernetes Apply
+        run: |
+          terraform init
+          terraform fmt -check
+          terraform apply -auto-approve
+        working-directory: ./kube-tf
+

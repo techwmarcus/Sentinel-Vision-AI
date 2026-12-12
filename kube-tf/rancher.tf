@@ -16,8 +16,8 @@ resource "helm_release" "ingress_nginx" {
       controller = {
         service = {
           annotations = {
-            "service.beta.kubernetes.io/aws-load-balancer-type"            = "nlb"
-            "service.beta.kubernetes.io/aws-load-balancer-scheme"          = "internet-facing"
+            "service.beta.kubernetes.io/aws-load-balancer-type"   = "nlb"
+            "service.beta.kubernetes.io/aws-load-balancer-scheme" = "internet-facing"
           }
         }
       }
@@ -39,7 +39,7 @@ data "kubernetes_service_v1" "ingress_nginx" {
   depends_on = [helm_release.ingress_nginx]
 }
 data "dns_a_record_set" "nlb" {
-  host = data.kubernetes_service_v1.ingress_nginx.status[0].load_balancer[0].ingress[0].hostname
+  host       = data.kubernetes_service_v1.ingress_nginx.status[0].load_balancer[0].ingress[0].hostname
   depends_on = [time_sleep.wait_for_nlb_dns]
 }
 

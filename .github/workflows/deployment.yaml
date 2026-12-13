@@ -51,7 +51,7 @@ jobs:
         run: aws eks update-kubeconfig --name Sentinel-AI --region us-east-2
 
       - name: Run Ansible playbook
-        run: ansible-playbook ansible/deploy.yml
+        run: ansible-playbook ansible/deploy.yaml
         working-directory: ./ansible
 
 

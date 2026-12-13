@@ -65,7 +65,7 @@
     - name: Cert Manager Deployment
       kubernetes.core.helm:
           name: cert-manager
-          chart_ref: jetstack/cert-manager
+          chart_ref: cert-manager/cert-manager
           release_namespace: cert-manager
           create_namespace: true
           values:

@@ -43,10 +43,14 @@
       delay: 10
 
     - name: Resolve NLB A record IPs
-      ansible.builtin.command: >
-        getent ahostsv4 {{ ingress_svc.resources[0].status.loadBalancer.ingress[0].hostname }}
+      ansible.builtin.command:
+        cmd: "getent ahostsv4 {{ nlb_hostname }}"
       register: nlb_dns
       changed_when: false
+      retries: 24
+      delay: 10
+      until: nlb_dns.rc == 0 and (nlb_dns.stdout_lines | length > 0)
+
 
     - name: Set Rancher sslip.io hostname
       ansible.builtin.set_fact:

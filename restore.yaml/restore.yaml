@@ -1,0 +1,13 @@
+apiVersion: velero.io/v1
+kind: Restore
+metadata:
+  name: restore-0
+  namespace: velero
+spec:
+  scheduleName: daily-ebs-backup
+  includedNamespaces: 
+    - "*"
+  excludeNamespaces:
+    - kube-systeem
+    - velero
+  restorePVs: true

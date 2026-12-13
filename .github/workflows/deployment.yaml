@@ -50,16 +50,15 @@ jobs:
       - name: Kube Config
         run: aws eks update-kubeconfig --name Sentinel-AI --region us-east-2
 
-      - name: Run Ansible playbook
-        run: ansible-playbook ansible/deploy.yaml
-
-
       - name: Terraform Kubernetes Apply
         run: |
           terraform init
           terraform fmt -check
           terraform apply -auto-approve
         working-directory: ./kube-tf
+
+      - name: Run Ansible playbook
+        run: ansible-playbook ansible/deploy.yaml
 
   main-deploy:
     if: github.base_ref == 'main'

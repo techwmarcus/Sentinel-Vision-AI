@@ -44,7 +44,7 @@
 
     - name: Resolve NLB A record IPs
       ansible.builtin.command:
-        cmd: "getent ahostsv4 {{ nlb_hostname }}"
+        cmd: "getent ahostsv4 {{ ingress_svc.resources[0].status.loadBalancer.ingress[0].hostname }}"
       register: nlb_dns
       changed_when: false
       retries: 24

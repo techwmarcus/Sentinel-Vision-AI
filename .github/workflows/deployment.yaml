@@ -33,6 +33,15 @@ jobs:
           role-to-assume: arn:aws:iam::920357261813:role/git-ops
           audience: sts.amazonaws.com
           aws-region: us-east-2
+      
+      - name: Kube Config
+        run: aws eks update-kubeconfig --name Sentinel-AI --region us-east-2
+
+      - name: Install Ansible and Kubernetes Python client
+        run: pip install ansible-core kubernetes pyyaml
+
+      - name: Install Ansible collections
+        run: ansible-galaxy collection install -r ansible/requirements.yaml
 
       - name: Terraform AWS Apply
         run: |
@@ -40,6 +49,11 @@ jobs:
           terraform fmt -check
           terraform apply -auto-approve
         working-directory: ./tf
+
+      - name: Run Ansible playbook
+        run: ansible-playbook ansible/deploy.yml
+        working-directory: ./ansible
+
 
       - name: Terraform Kubernetes Apply
         run: |

@@ -52,7 +52,6 @@ jobs:
 
       - name: Run Ansible playbook
         run: ansible-playbook ansible/deploy.yaml
-        working-directory: ./ansible
 
 
       - name: Terraform Kubernetes Apply

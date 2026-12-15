@@ -55,7 +55,7 @@ jobs:
           terraform init
           terraform fmt -check
           terraform apply -auto-approve
-          chmod +X sudo startup.sh
+          sudo chmod +X startup.sh
           ./startup.sh
         working-directory: ./kube-tf
 

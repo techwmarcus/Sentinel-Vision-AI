@@ -5,6 +5,15 @@
   gather_facts: false
 
   tasks:
+    - name: metrics server
+      kubernetes.core.k8s:
+        state: present
+        src: https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+        wait: ture
+        wait_condition:
+          type: Available
+          status:  "True"
+          
     - name: Add Helm repository for ingress-nginx
       kubernetes.core.helm_repository:
        name: ingress-nginx
@@ -95,4 +104,7 @@
     - name: rancher url
       debug:
         msg: "Rancher is deployed at https://{{ rancher_hostname }}"
+
+
+
 

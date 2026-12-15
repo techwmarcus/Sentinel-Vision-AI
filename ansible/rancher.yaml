@@ -5,14 +5,19 @@
   gather_facts: false
 
   tasks:
-    - name: metrics server
-      kubernetes.core.k8s:
-        state: present
-        src: https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+    - name: Add official metrics-server Helm repository
+      kubernetes.core.helm_repository:
+        name: metrics-server
+        repo_url: https://kubernetes-sigs.github.io/metrics-server/
+
+    - name: Install or upgrade metrics-server Helm chart
+      kubernetes.core.helm:
+        name: metrics-server
+        chart_ref: metrics-server/metrics-server
+        release_namespace: kube-system
+        create_namespace: false
         wait: true
-        wait_condition:
-          type: Available
-          status:  "True"
+        wait_timeout: 5m
 
     - name: Add Helm repository for ingress-nginx
       kubernetes.core.helm_repository:

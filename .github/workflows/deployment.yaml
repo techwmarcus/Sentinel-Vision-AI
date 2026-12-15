@@ -60,7 +60,7 @@ jobs:
         working-directory: ./kube-tf
 
       - name: Run Ansible playbook
-        run: ansible-playbook ansible/deploy.yaml
+        run: ansible-playbook ansible/rancher.yaml
 
   main-deploy:
     if: github.base_ref == 'main'

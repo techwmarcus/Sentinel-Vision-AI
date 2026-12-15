@@ -9,6 +9,26 @@ resource "kubernetes_config_map" "app" {
   }
 }
 
+resource "kubernetes_service" "app" {
+  metadata {
+    name      = "app"
+    namespace = kubernetes_namespace.prod.metadata[0].name
+    labels = {
+      app = "app"
+    }
+  }
+  spec {
+    selector = {
+      app = "app"
+    }
+    port {
+      port        = 80
+      target_port = "http"
+    }
+    type = "LoadBalancer"
+  }
+}
+
 resource "kubernetes_config_map" "frontend_runtime" {
   metadata {
     name      = "frontend-runtime"

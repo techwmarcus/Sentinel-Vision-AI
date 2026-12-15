@@ -9,11 +9,11 @@
       kubernetes.core.k8s:
         state: present
         src: https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
-        wait: ture
+        wait: true
         wait_condition:
           type: Available
           status:  "True"
-          
+
     - name: Add Helm repository for ingress-nginx
       kubernetes.core.helm_repository:
        name: ingress-nginx

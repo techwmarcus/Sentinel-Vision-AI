@@ -17,5 +17,5 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreeateNameespaces=true
+      - CreeateNamespaces=true
 

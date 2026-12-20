@@ -16,7 +16,7 @@ spec:
       containers:
         - name: sentinel-ai
           image: "{{ .Values.frontend.repository }}:{{ .Values.frontend.tag | default .Chart.AppVersion }}"
-          imagePullPolicy: {{ .Values.frontend.pullPolicy }}
+          imagePullPolicy: "{{ .Values.frontend.pullPolicy }}"
           ports:
             - name: http
               protocol: TCP
@@ -68,7 +68,7 @@ spec:
       containers:
         - name: sentinel-ai-backend
           image: "{{ .Values.backend.repository }}:{{ .Values.backend.tag }}"
-          imagePullPolicy: {{ .Values.frontend.pullPolicy }}
+          imagePullPolicy: "{{ .Values.frontend.pullPolicy }}"
           ports:
             - name: http
               protocol: TCP

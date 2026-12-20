@@ -5,5 +5,5 @@ frontend:
 
 backend:
   repository: techwmarcus/sentinel-backend
-  tag: v5"
+  tag: "v5"
   pullPolicy: IfNotPresent

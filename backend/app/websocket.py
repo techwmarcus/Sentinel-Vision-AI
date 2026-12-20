@@ -3,6 +3,7 @@ import asyncio
 import json
 import logging
 import time
+from urllib.parse import urlsplit
 
 import cv2
 import numpy as np
@@ -14,6 +15,16 @@ from app.schemas import FrameResponse
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+
+def _normalize_origin(origin: str) -> str | None:
+    try:
+        parsed = urlsplit(origin.strip())
+    except ValueError:
+        return None
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc or parsed.path not in {"", "/"} or parsed.query or parsed.fragment:
+        return None
+    return f"{parsed.scheme.lower()}://{parsed.netloc.lower()}"
 
 
 class InvalidFrame(ValueError):
@@ -74,8 +85,11 @@ def decode_jpeg(payload: bytes, max_frame_size: int, max_dimension: int) -> np.n
 @router.websocket("/ws/live")
 async def live_socket(websocket: WebSocket) -> None:
     settings: Settings = websocket.app.state.settings
-    origin = websocket.headers.get("origin")
-    if origin and origin not in settings.allowed_origins:
+    request_origin = websocket.headers.get("origin")
+    normalized_origin = _normalize_origin(request_origin) if request_origin else None
+    allowed_origins = {_normalize_origin(origin) for origin in settings.allowed_origins}
+    if request_origin and (normalized_origin is None or normalized_origin not in allowed_origins):
+        logger.warning("Rejected WebSocket origin %r", request_origin)
         await websocket.close(code=1008, reason="Origin is not allowed")
         return
     await websocket.accept()

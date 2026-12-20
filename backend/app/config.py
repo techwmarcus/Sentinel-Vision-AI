@@ -1,6 +1,7 @@
 import math
 import os
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 
 def _required(name: str) -> str:
@@ -8,6 +9,14 @@ def _required(name: str) -> str:
     if value is None or not value.strip():
         raise RuntimeError(f"{name} is required and must be provided by Kubernetes ConfigMap")
     return value.strip()
+
+
+def normalize_origin(origin: str) -> str:
+    origin = origin.strip()
+    parsed = urlsplit(origin)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc or parsed.path not in {"", "/"} or parsed.query or parsed.fragment:
+        raise ValueError(f"Invalid origin: {origin}")
+    return f"{parsed.scheme.lower()}://{parsed.netloc.lower()}"
 
 
 def _integer(name: str, minimum: int, maximum: int) -> int:
@@ -48,7 +57,7 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         origins = tuple(
-            origin.strip()
+            normalize_origin(origin)
             for origin in _required("ALLOWED_ORIGINS").split(",")
             if origin.strip()
         )

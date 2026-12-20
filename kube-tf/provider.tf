@@ -1,5 +1,9 @@
 terraform {
   required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
     kubernetes = {
       source  = "hashicorp/kubernetes"
       version = "~> 2.0"
@@ -25,8 +29,22 @@ terraform {
   }
 }
 
+data "terraform_remote_state" "sentinel_infrastructure" {
+  backend = "s3"
+
+  config = {
+    bucket = "amarri-tf-state-920357261813-us-east-2-an"
+    key    = "SentinelAI.tfstate"
+    region = "us-east-2"
+  }
+}
+
 data "aws_eks_cluster" "cluster" {
   name = "Sentinel-AI"
+}
+
+provider "aws" {
+  region = "us-east-2"
 }
 
 provider "kubernetes" {

@@ -4,7 +4,8 @@ resource "kubernetes_config_map" "app" {
     namespace = kubernetes_namespace.prod.metadata[0].name
   }
   data = {
-    "ALLOWED_ORIGINS"         = "http://localhost,http://localhost:80,http://${kubernetes_service.app.status[0].load_balancer[0].ingress[0].hostname},https://d1x8sde9cmy9qz.cloudfront.net"
+    "ALLOWED_ORIGINS"         = "http://localhost,http://localhost:80,http://${kubernetes_service.app.status[0].load_balancer[0].ingress[0].hostname},${data.terraform_remote_state.sentinel_infrastructure.outputs.https_url}"
+    "CLOUDFRONT_URL"          = data.terraform_remote_state.sentinel_infrastructure.outputs.https_url
     "BACKEND_HOST"            = "0.0.0.0"
     "BACKEND_PORT"            = "8000"
     "MODEL_PATH"              = "yolo11n.pt"
@@ -47,6 +48,15 @@ resource "kubernetes_config_map" "frontend_runtime" {
     namespace = kubernetes_namespace.prod.metadata[0].name
   }
   data = {
-    "env-config.js" = "window.__ENV__ = { WS_URL: (location.protocol === \"https:\" ? \"wss:\" : \"ws:\") + \"//\" + location.host + \"/ws/live\", API_URL: location.origin + \"/api\", AUTH_TOKEN: \"change-me\", FRAME_WIDTH: \"640\", FRAME_RATE: \"3\", JPEG_QUALITY: \"0.72\" };"
-  }
+    "env-config.js" = <<-EOT
+      window.__ENV__ = ${jsonencode({
+    WS_URL       = "${replace(data.terraform_remote_state.sentinel_infrastructure.outputs.https_url, "https://", "wss://")}/ws/live"
+    API_URL      = "${data.terraform_remote_state.sentinel_infrastructure.outputs.https_url}/api"
+    AUTH_TOKEN   = "change-me"
+    FRAME_WIDTH  = "640"
+    FRAME_RATE   = "3"
+    JPEG_QUALITY = "0.72"
+})};
+    EOT
+}
 }

@@ -52,3 +52,7 @@ resource "aws_cloudfront_distribution" "https_proxy" {
 output "https_url" {
   value = "https://${aws_cloudfront_distribution.https_proxy.domain_name}"
 }
+
+output "cloudfront_url" {
+  value = "https://${aws_cloudfront_distribution.https_proxy.domain_name}"
+}

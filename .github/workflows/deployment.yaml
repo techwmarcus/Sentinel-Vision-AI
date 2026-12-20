@@ -75,7 +75,7 @@ jobs:
       - name: Package updates
         run: sudo apt-get update && sudo apt-get install -y unzip
 
-      - name: ssh-keygen
+      - name: keygen
         run: ssh-keygen -N "" -f ~/.ssh/aws_key
 
       - name: Set up Terraform

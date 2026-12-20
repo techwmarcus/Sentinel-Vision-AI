@@ -1,4 +1,9 @@
-image:
+frontend:
   repository: techwmarcus/sentinel-frontend
-  tag: "v0.4.0"
+  tag: "v1"
+  pullPolicy: IfNotPresent
+
+backend:
+  repository: techwmarcus/sentinel-backend
+  tag: "v2"
   pullPolicy: IfNotPresent

@@ -1,23 +1,29 @@
 const runtimeEnv = typeof window === "undefined" ? undefined : window.__ENV__;
-const isLocalHost =
-  typeof window !== "undefined" &&
-  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
-const isSecure = typeof window !== "undefined" && window.location.protocol === "https:";
-const defaultHost = isLocalHost ? "127.0.0.1" : "backend";
-const apiUrl =
-  runtimeEnv?.API_URL?.trim() ||
-  import.meta.env.VITE_API_URL?.trim() ||
-  `http://${defaultHost}:8000`;
-const websocketUrl =
-  runtimeEnv?.WS_URL?.trim() ||
-  import.meta.env.VITE_WS_URL?.trim() ||
-  `${isSecure ? "wss" : "ws"}://${defaultHost}:8000/ws/live`;
+
+function requiredRuntimeValue(name: keyof NonNullable<Window["__ENV__"]>): string {
+  const value = runtimeEnv?.[name]?.trim();
+  if (!value) {
+    throw new Error(`${name} is required and must be provided by the Kubernetes frontend-runtime ConfigMap`);
+  }
+  return value;
+}
+
+function requiredNumber(name: keyof NonNullable<Window["__ENV__"]>): number {
+  const value = Number(requiredRuntimeValue(name));
+  if (!Number.isFinite(value)) {
+    throw new Error(`${name} must be a number`);
+  }
+  return value;
+}
+
+const apiUrl = requiredRuntimeValue("API_URL");
+const websocketUrl = requiredRuntimeValue("WS_URL");
 
 export const config = {
   backendUrl: apiUrl.replace(/\/+$/, ""),
   websocketUrl,
-  authToken: import.meta.env.VITE_AUTH_TOKEN ?? "dev-token-change-me",
-  frameWidth: Math.max(160, Number(import.meta.env.VITE_FRAME_WIDTH) || 640),
-  frameRate: Math.max(1, Number(import.meta.env.VITE_FRAME_RATE) || 3),
-  jpegQuality: Math.min(1, Math.max(0.1, Number(import.meta.env.VITE_JPEG_QUALITY) || 0.72)),
+  authToken: requiredRuntimeValue("AUTH_TOKEN"),
+  frameWidth: Math.max(160, requiredNumber("FRAME_WIDTH")),
+  frameRate: Math.max(1, requiredNumber("FRAME_RATE")),
+  jpegQuality: Math.min(1, Math.max(0.1, requiredNumber("JPEG_QUALITY"))),
 };

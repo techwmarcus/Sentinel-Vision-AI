@@ -97,13 +97,9 @@ resource "kubernetes_deployment" "backend" {
             protocol       = "TCP"
             container_port = 8000
           }
-          env {
-            name = "ALLOWED_ORIGINS"
-            value_from {
-              config_map_key_ref {
-                name = kubernetes_config_map.app.metadata[0].name
-                key  = "ALLOWED_ORIGINS"
-              }
+          env_from {
+            config_map_ref {
+              name = kubernetes_config_map.app.metadata[0].name
             }
           }
         }

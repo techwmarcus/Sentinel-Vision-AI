@@ -61,10 +61,10 @@ directly instead:
 .\backend\.venv\Scripts\python.exe -m pip install -r .\backend\requirements.txt
 ```
 
-The root `.env` is read by the backend and Vite. Values with the `VITE_` prefix
-are embedded into the frontend at build/dev-server startup; restart Vite after
-changing them. Set a non-default `AUTH_TOKEN` and matching `VITE_AUTH_TOKEN`
-outside local development.
+Local development supplies the required variables through the process environment.
+Kubernetes deployments source application settings from the `app` ConfigMap and frontend runtime settings
+from the `frontend-runtime` ConfigMap; Dockerfiles contain no application environment
+values or build arguments. Set matching `AUTH_TOKEN` values in those ConfigMaps.
 
 ## Run locally
 

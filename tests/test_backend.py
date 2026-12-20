@@ -45,11 +45,17 @@ def jpeg_frame(width: int = 64, height: int = 48) -> bytes:
 def make_client(frame_rate: float = 30) -> tuple[TestClient, FakeEngine]:
     engine = FakeEngine()
     settings = Settings(
+        host="0.0.0.0",
+        port=8000,
+        model_path="yolo11n.pt",
+        confidence_threshold=0.35,
         auth_token="test-token",
         frame_rate=frame_rate,
         max_frame_rate=frame_rate,
         max_frame_size=100_000,
         max_image_dimension=1000,
+        allowed_origins=("http://localhost:80",),
+        inference_device="cpu",
         face_blur_enabled=False,
     )
     return TestClient(create_app(settings, engine)), engine
@@ -157,8 +163,8 @@ def test_health_reports_application_model_and_privacy_readiness() -> None:
     }
 
 
-def test_default_allowed_origins_include_localhost_port_80(monkeypatch) -> None:
-    monkeypatch.delenv("ALLOWED_ORIGINS", raising=False)
+def test_configured_allowed_origins_include_localhost_port_80(monkeypatch) -> None:
+    monkeypatch.setenv("ALLOWED_ORIGINS", "http://localhost:80")
     settings = Settings.from_env()
     client = TestClient(create_app(settings, FakeEngine()))
 

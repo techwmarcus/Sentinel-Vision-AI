@@ -72,12 +72,9 @@ spec:
             - name: http
               protocol: TCP
               containerPort: 8000
-          env:
-            - name: ALLOWED_ORIGINS
-              valueFrom:
-                configMapKeyRef:
-                  name: app
-                  key: ALLOWED_ORIGINS
+          envFrom:
+            - configMapRef:
+                name: app
 ---
 apiVersion: v1
 kind: Service

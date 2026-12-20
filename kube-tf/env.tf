@@ -4,7 +4,7 @@ resource "kubernetes_config_map" "app" {
     namespace = kubernetes_namespace.prod.metadata[0].name
   }
   data = {
-    "ALLOWED_ORIGINS"         = "http://localhost,http://localhost:80,http://${kubernetes_service.app.status[0].load_balancer[0].ingress[0].hostname}"
+    "ALLOWED_ORIGINS"         = "http://localhost,http://localhost:80,http://${kubernetes_service.app.status[0].load_balancer[0].ingress[0].hostname},https://d1x8sde9cmy9qz.cloudfront.net"
     "BACKEND_HOST"            = "0.0.0.0"
     "BACKEND_PORT"            = "8000"
     "MODEL_PATH"              = "yolo11n.pt"

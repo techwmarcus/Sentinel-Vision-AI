@@ -67,7 +67,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: sentinel-ai-backend
-          image: techwmarcus/sentinel-backend:v2
+          image: techwmarcus/sentinel-backend:v3
           ports:
             - name: http
               protocol: TCP

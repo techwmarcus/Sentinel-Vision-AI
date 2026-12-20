@@ -5,11 +5,24 @@ from datetime import datetime, timezone
 
 import numpy as np
 
-from app.classifier import COCO_CLASS_NAMES
 from app.schemas import BoundingBox, Detection
 from app.tracker import Tracker
 
 logger = logging.getLogger(__name__)
+
+
+COCO_DISPLAY_NAMES = {
+    "cell phone": "phone",
+    "tv": "monitor",
+    "remote": "remote",
+    "keyboard": "keyboard",
+    "mouse": "mouse",
+    "laptop": "laptop",
+    "bottle": "bottle",
+    "book": "book",
+    "clock": "clock",
+    "head phones": "headphones",
+}
 
 
 class VisionEngine:
@@ -38,14 +51,12 @@ class VisionEngine:
         model_name = str(getattr(model, "model_name", None) or self.model_path)
         model_names = model.names
         name_by_id = model_names if isinstance(model_names, dict) else dict(enumerate(model_names))
-        category_by_name = {name: name for name in COCO_CLASS_NAMES.values()}
         self._class_names = {
-            int(class_id): category_by_name[str(name).lower()]
+            int(class_id): COCO_DISPLAY_NAMES.get(str(name).lower(), str(name).lower())
             for class_id, name in name_by_id.items()
-            if str(name).lower() in category_by_name
         }
         if not self._class_names:
-            raise RuntimeError("The configured model has no supported COCO detection classes.")
+            raise RuntimeError("The configured model has no detection classes.")
         self._model = model
         self.model_name = model_name
         logger.info("Loaded detection model %s on %s", self.model_name, self.device)
@@ -62,6 +73,8 @@ class VisionEngine:
                 source=image,
                 conf=self.confidence_threshold,
                 classes=list(self._class_names),
+                imgsz=960,
+                iou=0.5,
                 device=self.device,
                 verbose=False,
             )

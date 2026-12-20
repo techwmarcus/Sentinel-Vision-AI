@@ -67,7 +67,8 @@ spec:
       enableServiceLinks: false
       containers:
         - name: sentinel-ai-backend
-          image: techwmarcus/sentinel-backend:v4
+          image: "{{ .values.backend.repository }}:{{ .values.backend.tag }}"
+          imagePullPolicy: {{ .Values.frontend.pullPolicy }}
           ports:
             - name: http
               protocol: TCP

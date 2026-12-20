@@ -12,7 +12,8 @@ There is no prerecorded-video upload workflow and no cloud-service dependency.
   the browser WebSocket API.
 - **Backend:** FastAPI and Uvicorn; it authenticates each WebSocket, validates
   frame size and dimensions, throttles processing, and reports health.
-- **Vision:** Ultralytics YOLO detects person/car/motorcycle/bus/truck; OpenCV
+- **Vision:** Ultralytics YOLO runs the model's COCO classes (including everyday
+  devices and household objects); OpenCV
   Haar cascade face detection blurs faces before inference; Supervision
   ByteTrack maintains independent tracking IDs per camera session.
 - **Storage:** Frames and events are held only in process memory and are not
@@ -22,9 +23,11 @@ There is no prerecorded-video upload workflow and no cloud-service dependency.
 
 The default `yolo11n.pt` COCO weights can be downloaded by Ultralytics at first
 startup; alternatively set `MODEL_PATH` to an existing compatible weights file.
-The configured model must expose COCO class names for person, car, motorcycle,
-bus, and truck. Review the license terms for Ultralytics and the selected weights
-before distributing or using them commercially.
+The configured model is evaluated across its exposed COCO classes at 960 px
+inference resolution. COCO does not reliably distinguish brands or fine-grained
+devices such as an iPhone from a generic phone, and the application will not
+claim unsupported brand/model identification. Review the license terms for
+Ultralytics and the selected weights before distributing or using them commercially.
 
 ## Requirements
 

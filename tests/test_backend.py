@@ -143,7 +143,7 @@ def test_vision_engine_uses_supported_classes_and_tracker_ids(monkeypatch) -> No
             return [21, 22]
 
     detections, _ = engine.infer(np.zeros((40, 50, 3), dtype=np.uint8), TrackerStub())
-    assert model.classes == [0, 1, 2, 3, 4]
+    assert model.classes == [0, 1, 2, 3, 4, 5]
     assert [detection.category for detection in detections] == ["truck", "person"]
     assert [detection.tracking_id for detection in detections] == [21, 22]
 

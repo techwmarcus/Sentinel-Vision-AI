@@ -12,6 +12,7 @@ export function useCamera() {
   const [selectedDeviceId, setSelectedDeviceId] = useState("");
   const [cameraError, setCameraError] = useState("");
   const [isCameraOn, setIsCameraOn] = useState(false);
+  const [facingMode, setFacingMode] = useState<"user" | "environment" | "unknown">("unknown");
 
   const refreshDevices = useCallback(async () => {
     if (!navigator.mediaDevices?.enumerateDevices) {
@@ -43,7 +44,7 @@ export function useCamera() {
     setIsCameraOn(false);
   }, []);
 
-  const startCamera = useCallback(async () => {
+  const startCamera = useCallback(async (deviceId = selectedDeviceId) => {
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraError("This browser does not support camera access.");
       return false;
@@ -54,13 +55,16 @@ export function useCamera() {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: {
-          ...(selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : {}),
+          ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
           width: { ideal: 1280 },
           height: { ideal: 720 },
-          ...(!selectedDeviceId ? { facingMode: { ideal: "environment" as const } } : {}),
+          ...(!deviceId ? { facingMode: { ideal: "environment" as const } } : {}),
         },
       });
       streamRef.current = stream;
+      const track = stream.getVideoTracks()[0];
+      const trackFacingMode = (track?.getSettings?.().facingMode as "user" | "environment" | undefined);
+      setFacingMode(trackFacingMode ?? (deviceId ? "unknown" : "environment"));
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
@@ -83,6 +87,17 @@ export function useCamera() {
       return false;
     }
   }, [refreshDevices, selectedDeviceId, stopCamera]);
+
+  const switchCamera = useCallback(async () => {
+    if (devices.length < 2) {
+      setCameraError("Only one camera is available.");
+      return false;
+    }
+    const currentIndex = devices.findIndex((device) => device.deviceId === selectedDeviceId);
+    const nextDevice = devices[(currentIndex + 1) % devices.length];
+    setSelectedDeviceId(nextDevice.deviceId);
+    return startCamera(nextDevice.deviceId);
+  }, [devices, selectedDeviceId, startCamera]);
 
   useEffect(() => {
     void refreshDevices();
@@ -110,8 +125,10 @@ export function useCamera() {
     selectedDeviceId,
     setSelectedDeviceId,
     cameraError,
+    facingMode,
     isCameraOn,
     startCamera,
+    switchCamera,
     stopCamera,
     refreshDevices,
   };

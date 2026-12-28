@@ -1,4 +1,5 @@
 ---
 collections:
-  - name: kubernetes.core
+  - name: https://github.com/ansible-collections/kubernetes.core
+    type:  git
     version: "6.6.0"

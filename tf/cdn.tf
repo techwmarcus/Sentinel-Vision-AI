@@ -3,7 +3,7 @@ resource "aws_cloudfront_distribution" "https_proxy" {
 
   origin {
     # Can be your ALB DNS name or an EC2 public DNS name
-    domain_name = "a42b19d1c1de244e0a53b6c18ff5bc19-980656357.us-east-2.elb.amazonaws.com"
+    domain_name = "a42b19d1c1de244e0a53b6c18ff5bc19-1139824112.us-east-2.elb.amazonaws.com"
     origin_id   = "app-origin"
 
     custom_origin_config {

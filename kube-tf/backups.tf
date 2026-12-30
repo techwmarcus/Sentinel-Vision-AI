@@ -43,10 +43,11 @@ resource "helm_release" "velero" {
             }
           }
         ]
-        schedules = {
+      }
+      schedules = {
         daily-ebs-backup = {
           disabled = false
-          schedule = "0 2 * * *" 
+          schedule = "CRON_TZ=America/Denver 0 * * * *"
           template = {
             ttl                     = "168h" 
             snapshotVolumes         = true   
@@ -57,8 +58,6 @@ resource "helm_release" "velero" {
           }
         }
       }
-      }
-
 
       credentials = {
         useSecret = false
@@ -66,7 +65,7 @@ resource "helm_release" "velero" {
       serviceAccount = {
         server = {
           annotations = {
-            "eks.amazonaws.com/role-arn" = "arn:aws:iam::<ACCOUNT_ID>:role/git-ops"
+            "eks.amazonaws.com/role-arn" = "arn:aws::iam:920357261813:role/git-ops"
           }
         }
       }

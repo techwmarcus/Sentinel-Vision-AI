@@ -49,11 +49,11 @@ resource "helm_release" "velero" {
           disabled = false
           schedule = "CRON_TZ=America/Denver 0 * * * *"
           template = {
-            ttl                     = "168h" 
-            snapshotVolumes         = true   
+            ttl                     = "168h"
+            snapshotVolumes         = true
             storageLocation         = "default"
             volumeSnapshotLocations = ["default"]
-            includedNamespaces      = ["*"] 
+            includedNamespaces      = ["*"]
             excludedNamespaces      = ["kube-system", "velero"]
           }
         }

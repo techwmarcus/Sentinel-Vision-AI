@@ -39,6 +39,8 @@ kind: Service
 metadata:
   name: app
   namespace: prod
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
   labels:
     app: app
 spec:
